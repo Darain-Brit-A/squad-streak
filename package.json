@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "setup-sql": "node scripts/build-setup.mjs",
+    "push-keys": "node scripts/make-push-keys.mjs",
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
