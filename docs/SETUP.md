@@ -23,7 +23,29 @@ npm run deploy
 
 **Never** put the `secret` / `service_role` key in the app. The publishable key is meant to be public: the database rules decide what each person can do.
 
-## 3. Invite the squad
+## 3. Turn on reminders (optional, free)
+
+1. Make your keys. This prints them once; keep the private key and secret to yourself.
+
+```powershell
+npm run push-keys
+```
+
+2. In Supabase, open **Edge Functions → Deploy a new function → Via editor**. Name it exactly `push`,
+   replace the sample code with [`supabase/functions/push/index.ts`](../supabase/functions/push/index.ts) and deploy.
+3. In that function's settings, turn **Verify JWT** off. The function checks your secret instead.
+4. Under **Edge Functions → Secrets**, add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and `CRON_SECRET`.
+5. In the SQL Editor, paste [`supabase/push.sql`](../supabase/push.sql), replace `YOUR_PROJECT_REF` (the first part of your
+   project URL) and `YOUR_CRON_SECRET`, and run it. Don't save the secret into the repository.
+6. Put the public key in `public/config.js` as `vapidPublicKey` and run `npm run deploy`.
+7. Each friend opens **Me → Turn on reminders**. On iPhone this only works in the app added to the Home Screen (iOS 16.4 or newer).
+
+If you ran `setup.sql` before reminders existed, first run [`005_push.sql`](../supabase/migrations/005_push.sql) on its own.
+
+To check it, run `select status_code, content from net._http_response order by created desc limit 5;` after 15 minutes.
+You should see status 200.
+
+## 4. Invite the squad
 
 1. Open the site, create your account and your group.
 2. In **Me**, tap **Share invite** and send it to your friends.

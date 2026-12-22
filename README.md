@@ -23,9 +23,9 @@ never counts, and days when the server was down punish nobody.
 
 Accounts · invite codes · multiple groups · personal and group tasks · weekday schedules · photo proof ·
 live friend progress · penalties with voting and review · activity feed with reactions · leaderboard, streaks and
-12-week heatmap · wall of shame · away mode · nudge through WhatsApp etc. · dark mode · installable · demo mode
+12-week heatmap · wall of shame · away mode · push reminders · nudge through WhatsApp etc. · dark mode · installable · demo mode
 
-**Ideas for later:** push reminders, email password reset, comments, challenging a suspicious log, team battles,
+**Ideas for later:** email password reset, comments, challenging a suspicious log, team battles,
 workout templates and personal records, weight charts, badges, Google sign-in, data export, Apple Health / Google Fit.
 
 ## Built with
