@@ -4,4 +4,5 @@
 window.SQUAD_CONFIG = {
   supabaseUrl: '',
   supabaseKey: '',
+  vapidPublicKey: '', // for reminders, see docs/SETUP.md
 }

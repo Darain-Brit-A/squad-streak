@@ -4,6 +4,7 @@ import type { DemoApi } from './api/demo'
 import { FRIENDS } from './api/friends'
 import type { Api, Home } from './api/types'
 import { AppContext, Loading } from './components/ui'
+import { disablePush } from './lib/push'
 import { Feed } from './screens/Feed'
 import { Me } from './screens/Me'
 import { JoinOrCreate, ProfileForm } from './screens/Onboarding'
@@ -84,6 +85,7 @@ export function App() {
     location.hash = '#/today'
   }
   async function signOut() {
+    await disablePush(api!).catch(() => {}) // the next person on this phone must not get your reminders
     await api!.signOut()
     setHome(undefined)
     setUserId(await api!.session())

@@ -1,7 +1,7 @@
 import type { Api } from './types'
 
 declare global {
-  interface Window { SQUAD_CONFIG?: { supabaseUrl?: string; supabaseKey?: string } }
+  interface Window { SQUAD_CONFIG?: { supabaseUrl?: string; supabaseKey?: string; vapidPublicKey?: string } }
 }
 
 export async function createApi(): Promise<Api> {

@@ -3,6 +3,7 @@ import type { GroupInfo, Profile } from '../api/types'
 import { ErrorText, Field, Loading, useAction, useApp, useLoad } from '../components/ui'
 import { appUrl, share } from '../lib/util'
 import { JoinOrCreate, ProfileForm } from './Onboarding'
+import { Reminders } from './Reminders'
 import { TaskForm } from './TaskForm'
 
 export function Me({ profile, onSwitch, onSignOut }:
@@ -36,6 +37,8 @@ export function Me({ profile, onSwitch, onSignOut }:
           }}>New code</button>}
         </div>
       </div>
+
+      <Reminders />
 
       <h2>Tasks</h2>
       {data.tasks.map((t) => (
