@@ -1,6 +1,7 @@
 -- The small part of Supabase the migrations rely on. Used by tests and by in-browser demo mode only.
 create role anon nologin;
 create role authenticated nologin;
+create role service_role nologin;
 
 create schema auth;
 create table auth.users (id uuid primary key, email text);
