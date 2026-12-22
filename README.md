@@ -3,7 +3,7 @@
 A habit, workout and task tracker for friend groups. Miss your check-in or a task and your friends pick your penalty.
 It installs on any phone from the browser, with no app store.
 
-**Try it:** <https://darain-brit-a.github.io/squad-streak/> (demo mode until connected to a backend)
+**Open it:** <https://darain-brit-a.github.io/squad-streak/>
 
 **Set it up for your friends:** [docs/SETUP.md](docs/SETUP.md)
 
