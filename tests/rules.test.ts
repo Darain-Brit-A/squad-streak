@@ -179,6 +179,7 @@ describe('penalties', () => {
   test('proof approved by the majority completes it', async () => {
     const { gid, ids: [a, b, c], pid } = await three()
     await h.rpc(a, 'propose_penalty', { p_id: pid, p_body: '50 squats' })
+    await h.at('2026-03-04T01:05:00Z')
     await h.rpc(b, 'propose_penalty', { p_id: pid, p_body: '10 burpees' })
     expect((await status(c, gid, pid)).body).toBe('50 squats') // tie goes to the earliest
     await h.rpc(c, 'submit_penalty', { p_id: pid, p_note: 'done', p_proof: await h.photo(c, gid) })
