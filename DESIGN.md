@@ -1,0 +1,21 @@
+# Design: the running track
+
+Today is a race. Every friend has a lane, so whoever is behind is plainly behind.
+
+## Colour
+Tokens live in `src/styles.css`, with light and dark values.
+- `--track` brick red: lanes, penalties that are open, missed days.
+- `--bib` yellow: you, the heckle button, the active tab, focus.
+- `--infield` green: done.
+- `--chalk` ground, `--ink` text, `--night` for the nav and the taunt bar.
+
+## Type
+Barlow Condensed for headlines, numbers, buttons and tabs. Barlow for everything else. Both are bundled, nothing loads from a font service.
+
+## Rules
+- Each screen opens with one headline that says who or what needs attention.
+- A runner's position is finished tasks over due tasks. Not checked in is the start line.
+- Dashed trail means still running, solid means finished. The count is always written too.
+- Emoji are only people's avatars, task pictures and reactions. Interface icons come from `src/components/icons.tsx`.
+- Buttons are 44px or taller. Motion is the runner moving, and it stops under reduced motion.
+- Voice: friends teasing you. Loud and a bit dramatic, never cruel.

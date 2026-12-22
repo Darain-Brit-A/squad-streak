@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Api } from '../api/types'
 import { compress } from '../lib/util'
+import { Icon } from './icons'
 
 export interface Ctx {
   api: Api
@@ -74,7 +75,7 @@ export function PhotoInput({ onPhoto, label = 'Add photo', disabled }:
   return (
     <>
       <label className={`button ghost ${disabled ? 'disabled' : ''}`}>
-        📷 {label}
+        <Icon name="camera" /> {label}
         <input type="file" accept="image/*" hidden disabled={disabled} onChange={async (e) => {
           const file = e.target.files?.[0]
           e.target.value = ''

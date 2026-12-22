@@ -25,7 +25,8 @@ export function Penalties() {
   ]
   return (
     <>
-      {!data.length && <p className="card muted">No penalties yet. Keep it that way! 🎉</p>}
+      <h1>{active.length ? `${active.length} penalty ${active.length === 1 ? 'lap' : 'laps'} to settle.` : 'Nobody is in trouble. Yet.'}</h1>
+      {!data.length && <p className="empty">When someone misses a day, you all pick their punishment here.</p>}
       {sections.map(([title, list]) => list.length > 0 && (
         <section key={title}>
           <h2>{title}</h2>
@@ -50,7 +51,7 @@ function PenaltyCard({ p }: { p: Penalty }) {
       <div className="row">
         <span className="avatar">{p.emoji}</span>
         <div className="grow">
-          <strong>{p.mine ? 'You' : p.name}</strong>
+          <span className="who">{p.mine ? 'You' : p.name}</span>
           <div className="muted">{p.day}{p.level > 1 ? ` · level ${p.level}` : ''}</div>
         </div>
         <span className="badge">{LABEL[p.status]}</span>

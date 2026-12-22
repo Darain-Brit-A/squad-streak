@@ -26,8 +26,9 @@ export function Welcome({ api, onDone }: { api: Api; onDone: () => void }) {
 
   return (
     <main className="welcome">
-      <h1>🔥 Squad Streak</h1>
-      <p className="muted">Do your tasks. Miss a day and your friends pick the penalty.</p>
+      <div className="start" aria-hidden />
+      <h1>Squad Streak</h1>
+      <p className="muted">Keep up with your friends. Miss a day and they pick your penalty.</p>
       <form onSubmit={submit} className="card">
         <Field label="Email"><input name="email" type="email" autoComplete="email" required /></Field>
         <Field label="Password">

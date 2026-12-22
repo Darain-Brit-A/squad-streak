@@ -6,3 +6,7 @@ dist/
 *.log
 .DS_Store
 .claude/
+
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/

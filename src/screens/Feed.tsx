@@ -39,7 +39,7 @@ export function Feed() {
 
   return (
     <>
-      <h2>Activity</h2>
+      <h1>Trackside talk.</h1>
       {events.map((e) => (
         <div className="card" key={e.id}>
           <div className="row">

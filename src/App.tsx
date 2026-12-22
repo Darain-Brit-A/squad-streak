@@ -3,6 +3,7 @@ import { createApi } from './api'
 import type { DemoApi } from './api/demo'
 import { FRIENDS } from './api/friends'
 import type { Api, Home } from './api/types'
+import { Icon } from './components/icons'
 import { AppContext, Loading } from './components/ui'
 import { disablePush } from './lib/push'
 import { Feed } from './screens/Feed'
@@ -14,8 +15,7 @@ import { Today } from './screens/Today'
 import { Welcome } from './screens/Welcome'
 
 const TABS = [
-  ['today', '🏠', 'Today'], ['penalties', '⚖️', 'Penalties'], ['feed', '📣', 'Feed'],
-  ['ranks', '🏆', 'Ranks'], ['me', '👤', 'Me'],
+  ['today', 'Today'], ['penalties', 'Penalties'], ['feed', 'Feed'], ['ranks', 'Ranks'], ['me', 'Me'],
 ] as const
 
 function useHash() {
@@ -130,7 +130,7 @@ export function App() {
           }}>
             {FRIENDS.map((f) => <option key={f.id} value={f.id}>{f.emoji} {f.name}</option>)}
           </select>
-          <button className="small" onClick={async () => { await demo.skipDay(); await refresh() }}>Skip a day ⏭</button>
+          <button className="small" onClick={async () => { await demo.skipDay(); await refresh() }}>Skip a day</button>
           <button className="small" onClick={() => { if (confirm('Start the demo again?')) demo.reset() }}>Reset</button>
         </div>
       )}
@@ -151,9 +151,9 @@ export function App() {
         {tab === 'me' && <Me profile={home.profile} onSwitch={selectGroup} onSignOut={signOut} />}
       </main>
       <nav>
-        {TABS.map(([id, icon, label]) => (
+        {TABS.map(([id, label]) => (
           <a key={id} href={`#/${id}`} aria-current={tab === id ? 'page' : undefined}>
-            <span aria-hidden>{icon}</span>{label}
+            <Icon name={id} />{label}
             {id === 'penalties' && group.needs > 0 && <b className="count">{group.needs}</b>}
           </a>
         ))}

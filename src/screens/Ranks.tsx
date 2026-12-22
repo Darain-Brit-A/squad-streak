@@ -12,26 +12,26 @@ export function Ranks() {
   const shame = data.filter((s) => s.failed > 0).sort((a, b) => b.failed - a.failed)
   return (
     <>
-      <h2>Leaderboard</h2>
+      <h1>{data.length > 1 && data[0].points > 0 ? `${data[0].name} is out in front.` : 'Nobody has scored yet.'}</h1>
       {data.map((s, i) => (
-        <div className="card" key={s.user_id}>
+        <div className={`card ${i === 0 && s.points > 0 ? 'first' : ''}`} key={s.user_id}>
           <button className="bare row" aria-expanded={open === s.user_id}
             onClick={() => setOpen(open === s.user_id ? undefined : s.user_id)}>
-            <strong className="rank">{['🥇', '🥈', '🥉'][i] ?? i + 1}</strong>
+            <strong className="rank">{i + 1}</strong>
             <span className="avatar">{s.emoji}</span>
             <span className="grow">
               <strong>{s.name}</strong>
-              <span className="muted block">🔥 {s.streak} streak · {s.misses} misses · {s.completed} penalties done</span>
+              <span className="muted block">{s.streak} day streak · {s.misses} misses · {s.completed} penalties done</span>
             </span>
-            <strong>{s.points} pts</strong>
+            <strong className="points">{s.points}</strong>
           </button>
           {open === s.user_id && <Member userId={s.user_id} />}
         </div>
       ))}
-      <p className="muted">Perfect day +10, partial up to +8, rest day +1, penalty done +5, penalty failed −15.</p>
+      <p className="muted">Points: perfect day +10, partial up to +8, rest day +1, penalty done +5, penalty failed −15.</p>
       {shame.length > 0 && (
         <>
-          <h2>Wall of shame 💀</h2>
+          <h2>Wall of shame</h2>
           {shame.map((s) => <div className="card" key={s.user_id}>{s.emoji} {s.name}: {s.failed} failed</div>)}
         </>
       )}

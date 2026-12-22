@@ -23,9 +23,9 @@ for (const size of [192, 512]) {
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const u = x / size, v = y / size
-      let color = [217, 72, 15]
+      let color = [168, 58, 40]
       if (flame(u, v, 0.5, 0.58, 0.22, 0.18)) color = [255, 255, 255]
-      if (flame(u, v, 0.5, 0.66, 0.11, 0.46)) color = [255, 176, 32]
+      if (flame(u, v, 0.5, 0.66, 0.11, 0.46)) color = [255, 207, 51]
       rows.set(color, y * (size * 3 + 1) + 1 + x * 3)
     }
   }
