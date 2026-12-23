@@ -72,7 +72,7 @@ header select, .demo select { width: auto; }
 .clock { margin: 0 0 12px; text-align: right; color: var(--muted); font-size: .8rem; white-space: nowrap; }
 .clock strong { display: block; color: var(--ink); font: 800 1.6rem var(--head); }
 .track { list-style: none; margin: 0 -16px; padding: 0; background: var(--track); border-top: 3px solid var(--lane-line); }
-.lane { position: relative; height: 72px; border-bottom: 2px solid var(--lane-line); }
+.lane { position: relative; overflow: hidden; height: 72px; border-bottom: 2px solid var(--lane-line); }
 .lane::after { content: ''; position: absolute; top: 0; bottom: 0; right: 14px; width: 18px;
   background: repeating-conic-gradient(#fff 0 25%, #1d1311 0 50%) 0 0 / 12px 12px; }
 .lane-hit { position: absolute; inset: 0; width: 100%; display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #fff; text-align: left; }

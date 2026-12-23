@@ -169,7 +169,7 @@ function TaskRow({ task }: { task: TodayTask }) {
             <div className="row">
               <input className="grow" type="number" inputMode="decimal" min="0" step="any" value={value}
                 aria-label={`Total today in ${task.unit || 'count'}`} placeholder={`Total today (${task.unit || 'count'})`}
-                onChange={(e) => setDraft(e.target.value)} />
+                onFocus={(e) => e.target.select()} onChange={(e) => setDraft(e.target.value)} />
               {!needsPhoto && <button className="go" disabled={busy || !value} onClick={() => log(amount)}>Save</button>}
             </div>
           )}
