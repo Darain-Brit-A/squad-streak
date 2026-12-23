@@ -1,5 +1,5 @@
 // Keeps the app shell available offline. Data always comes from the server.
-const CACHE = 'squad-v3'
+const CACHE = 'squad-v4'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => {
