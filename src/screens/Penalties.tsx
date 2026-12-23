@@ -14,8 +14,8 @@ const LABEL = {
 }
 
 export function Penalties() {
-  const { api, groupId, version } = useApp()
-  const { data, error, retry } = useLoad<Penalty[]>(() => api.rpc('get_penalties', { p_group: groupId }), [groupId, version])
+  const { api, groupId, userId, version } = useApp()
+  const { data, error, retry } = useLoad<Penalty[]>(() => api.rpc('get_penalties', { p_group: groupId }), [groupId, version], `penalties:${groupId}:${userId}`)
   if (!data) return <Loading error={error} retry={retry} />
   const active = data.filter((p) => ['open', 'assigned', 'submitted'].includes(p.status))
   const sections: [string, Penalty[]][] = [

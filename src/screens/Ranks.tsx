@@ -6,8 +6,8 @@ import { fmtDay } from '../lib/util'
 const MARK: Record<string, string> = { perfect: '✓', partial: '~', missed: '✗', rest: '·', away: 'A', unobserved: '' }
 
 export function Ranks() {
-  const { api, groupId, version } = useApp()
-  const { data, error, retry } = useLoad<Stat[]>(() => api.rpc('get_stats', { p_group: groupId }), [groupId, version])
+  const { api, groupId, userId, version } = useApp()
+  const { data, error, retry } = useLoad<Stat[]>(() => api.rpc('get_stats', { p_group: groupId }), [groupId, version], `stats:${groupId}:${userId}`)
   const [open, setOpen] = useState<string>()
   if (!data) return <Loading error={error} retry={retry} />
   const shame = data.filter((s) => s.failed > 0).sort((a, b) => b.failed - a.failed)

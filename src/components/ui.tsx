@@ -14,15 +14,19 @@ export interface Ctx {
 export const AppContext = createContext<Ctx>(null!)
 export const useApp = () => useContext(AppContext)
 
-export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
-  const [data, setData] = useState<T>()
+const cache = new Map<string, unknown>()
+export const clearCache = () => cache.clear()
+
+/** With a key, the last result shows at once while a fresh one loads. */
+export function useLoad<T>(load: () => Promise<T>, deps: unknown[], key?: string) {
+  const [data, setData] = useState<T | undefined>(() => (key ? cache.get(key) as T : undefined))
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const latest = useRef(0)
   useEffect(() => {
     const id = ++latest.current
     load().then(
-      (d) => { if (id === latest.current) { setData(d); setError('') } },
+      (d) => { if (id === latest.current) { if (key) cache.set(key, d); setData(d); setError('') } },
       (e) => { if (id === latest.current) setError(e.message) },
     )
   }, [...deps, attempt])
@@ -30,7 +34,9 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
 }
 
 export function Loading({ error, retry }: { error?: string; retry?: () => void }) {
-  if (!error) return <p className="muted center">Loading…</p>
+  if (!error) {
+    return <div className="skeleton" role="status" aria-label="Loading"><i /><i /><i /><i /></div>
+  }
   return (
     <div className="card center">
       <p className="error">{error}</p>

@@ -4,7 +4,7 @@ import type { DemoApi } from './api/demo'
 import { FRIENDS } from './api/friends'
 import type { Api, Home } from './api/types'
 import { Icon } from './components/icons'
-import { AppContext, Loading } from './components/ui'
+import { AppContext, clearCache, Loading } from './components/ui'
 import { disablePush } from './lib/push'
 import { Feed } from './screens/Feed'
 import { Me } from './screens/Me'
@@ -36,6 +36,13 @@ export function App() {
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const route = useHash()
+  const [online, setOnline] = useState(navigator.onLine)
+  useEffect(() => {
+    const on = () => setOnline(navigator.onLine)
+    addEventListener('online', on)
+    addEventListener('offline', on)
+    return () => { removeEventListener('online', on); removeEventListener('offline', on) }
+  }, [])
   const tab = TABS.find(([id]) => id === route)?.[0] ?? 'today'
   const [invite, setInvite] = useState(() => location.hash.match(/#\/join\/(\w+)/)?.[1])
 
@@ -57,7 +64,8 @@ export function App() {
     await run
   }, [api, userId])
 
-  useEffect(() => { refresh() }, [refresh])
+  // Also runs when the connection comes back, to catch up at once.
+  useEffect(() => { if (online) refresh() }, [refresh, online])
   useEffect(() => { if (api && userId) api.deleteOldProofs().catch(() => {}) }, [api, userId])
   useEffect(() => {
     const on = () => { if (document.visibilityState === 'visible') refresh() }
@@ -87,6 +95,7 @@ export function App() {
   async function signOut() {
     await disablePush(api!).catch(() => {}) // the next person on this phone must not get your reminders
     await api!.signOut()
+    clearCache()
     setHome(undefined)
     setUserId(await api!.session())
   }
@@ -121,7 +130,7 @@ export function App() {
   return (
     <AppContext.Provider value={{ api, groupId: group.id, userId, version, refresh }}>
       {demo && (
-        <div className="demo">
+        <div className="demo" role="region" aria-label="Demo controls">
           <span>Demo</span>
           <select aria-label="Demo friend" value={userId} onChange={(e) => {
             demo.switchTo(e.target.value)
@@ -131,7 +140,7 @@ export function App() {
             {FRIENDS.map((f) => <option key={f.id} value={f.id}>{f.emoji} {f.name}</option>)}
           </select>
           <button className="small" onClick={async () => { await demo.skipDay(); await refresh() }}>Skip a day</button>
-          <button className="small" onClick={() => { if (confirm('Start the demo again?')) demo.reset() }}>Reset</button>
+          <button className="small" onClick={() => { if (confirm('Start the demo again?')) { clearCache(); demo.reset() } }}>Reset</button>
         </div>
       )}
       <header className="row between">
@@ -142,7 +151,8 @@ export function App() {
         ) : <strong>{group.name}</strong>}
         <span>{home.profile.emoji} {home.profile.name}</span>
       </header>
-      {error && <p className="error center">{error} <button className="link" onClick={refresh}>Retry</button></p>}
+      {!online && <p className="offline" role="status">You're offline. Changes won't save until you're back.</p>}
+      {error && online && <p className="error center">{error} <button className="link" onClick={refresh}>Retry</button></p>}
       <main key={`${group.id}-${userId}`}>
         {tab === 'today' && <Today />}
         {tab === 'penalties' && <Penalties />}

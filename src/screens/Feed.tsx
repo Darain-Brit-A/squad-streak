@@ -30,10 +30,10 @@ function describe(e: FeedEvent) {
 }
 
 export function Feed() {
-  const { api, groupId, version } = useApp()
+  const { api, groupId, userId, version } = useApp()
   const [older, setOlder] = useState<FeedEvent[]>([])
   const [end, setEnd] = useState(false)
-  const { data, error, retry } = useLoad<FeedEvent[]>(() => api.rpc('get_feed', { p_group: groupId }), [groupId, version])
+  const { data, error, retry } = useLoad<FeedEvent[]>(() => api.rpc('get_feed', { p_group: groupId }), [groupId, version], `feed:${groupId}:${userId}`)
   const { busy, run } = useAction()
   if (!data) return <Loading error={error} retry={retry} />
   const events = [...data, ...older.filter((o) => o.id < (data.at(-1)?.id ?? 0))]

@@ -2,14 +2,23 @@ import type { TodayMember } from '../api/types'
 import { appUrl, share } from '../lib/util'
 
 /** How far round today's lap someone is, 0 to 1. Not checked in counts as not started. */
-const progress = (m: TodayMember) => (!m.checked_in ? 0 : m.due ? m.done / m.due : 1)
+const progress = (m: TodayMember) => (!m.checked_in ? 0 : m.due ? (m.progress ?? m.done) / m.due : 1)
 const behind = (m: TodayMember) => !m.away && progress(m) < 1
 
-const heckle = (m: TodayMember) => share(
-  m.checked_in
-    ? `${m.name}, you're dragging. ${m.due - m.done} left today and we're already picking your penalty.`
-    : `${m.name} hasn't even laced up. Open the app or we choose your penalty.`,
-  appUrl())
+const pick = (lines: string[]) => lines[Math.floor(Math.random() * lines.length)]
+
+const heckle = (m: TodayMember) => {
+  const left = m.due - m.done
+  return share(pick(m.checked_in ? [
+    `${m.name}, you're dragging. ${left} left today and we're already picking your penalty.`,
+    `${m.name}, the finish line is not going to come to you. ${left} to go.`,
+    `Breaking news: ${m.name} still has ${left} left. The squad is watching.`,
+  ] : [
+    `${m.name} hasn't even laced up. Open the app or we choose your penalty.`,
+    `Has anyone seen ${m.name}? Their lane is gathering dust.`,
+    `${m.name}, the race started without you. Penalty ideas are already flowing.`,
+  ]), appUrl())
+}
 
 function headline(members: TodayMember[], back: TodayMember[], me: string) {
   if (members.length < 2) return 'Just you on the track'
@@ -35,7 +44,9 @@ export function Track({ members, me, left }: { members: TodayMember[]; me: strin
       </div>
       <ul className="track" aria-label="Today's race">
         {sorted.map((m) => {
-          const label = m.away ? 'away' : !m.checked_in ? 'not here' : m.due ? `${m.done}/${m.due}` : 'in'
+          // Whole tasks read as a count; part-done ones as a percentage.
+          const label = m.away ? 'away' : !m.checked_in ? 'not here' : !m.due ? 'in'
+            : Number.isInteger(m.progress ?? m.done) ? `${m.done}/${m.due}` : `${Math.floor(progress(m) * 100)}%`
           const tappable = behind(m) && m.user_id !== me
           const lane = (
             <>

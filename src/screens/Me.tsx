@@ -9,7 +9,7 @@ import { TaskForm } from './TaskForm'
 export function Me({ profile, onSwitch, onSignOut }:
   { profile: Profile; onSwitch: (id: string) => void; onSignOut: () => void }) {
   const { api, groupId, userId, version, refresh } = useApp()
-  const { data, error, retry } = useLoad<GroupInfo>(() => api.rpc('get_group', { p_group: groupId }), [groupId, version])
+  const { data, error, retry } = useLoad<GroupInfo>(() => api.rpc('get_group', { p_group: groupId }), [groupId, version], `group:${groupId}:${userId}`)
   const action = useAction()
   const [adding, setAdding] = useState(false)
   if (!data) return <Loading error={error} retry={retry} />
