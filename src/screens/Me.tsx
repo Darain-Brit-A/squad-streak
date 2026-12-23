@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { GroupInfo, Profile } from '../api/types'
 import { ErrorText, Field, Loading, useAction, useApp, useLoad } from '../components/ui'
-import { appUrl, share } from '../lib/util'
+import { appUrl, fmtDay, share } from '../lib/util'
 import { JoinOrCreate, ProfileForm } from './Onboarding'
 import { Reminders } from './Reminders'
 import { TaskForm } from './TaskForm'
@@ -25,6 +25,7 @@ export function Me({ profile, onSwitch, onSignOut }:
 
   return (
     <>
+      <h1>Your corner</h1>
       <ErrorText>{action.error}</ErrorText>
       <h2>Invite friends</h2>
       <div className="card">
@@ -54,7 +55,7 @@ export function Me({ profile, onSwitch, onSignOut }:
         </div>
       ))}
       {adding ? <TaskForm isAdmin={admin} onClose={() => setAdding(false)} />
-        : <button className="ghost" onClick={() => setAdding(true)}>+ Add a task</button>}
+        : <button className="ghost" onClick={() => setAdding(true)}>Add a task</button>}
 
       <h2>Away</h2>
       <form className="card" onSubmit={form((f) => rpc('set_away', { p_group: groupId, p_from: f.get('from'), p_to: f.get('to') }))}>
@@ -66,7 +67,7 @@ export function Me({ profile, onSwitch, onSignOut }:
         <button className="ghost">Book away time</button>
         {data.away.map((a) => (
           <div className="row between" key={a.id}>
-            <span>{a.from} → {a.to}</span>
+            <span>{fmtDay(a.from)} to {fmtDay(a.to)}</span>
             <button type="button" className="link" onClick={() => rpc('end_away', { p_id: a.id })}>End</button>
           </div>
         ))}
@@ -116,11 +117,11 @@ export function Me({ profile, onSwitch, onSignOut }:
             {data.pool.map((p) => (
               <div className="row between" key={p.id}>
                 <span>{p.body}</span>
-                <button className="link" aria-label={`Delete ${p.body}`} onClick={() => rpc('delete_pool_item', { p_id: p.id })}>✕</button>
+                <button className="link" aria-label={`Delete ${p.body}`} onClick={() => rpc('delete_pool_item', { p_id: p.id })}>Delete</button>
               </div>
             ))}
             <form className="row" onSubmit={form((f) => rpc('add_pool_item', { p_group: groupId, p_body: f.get('body') }))}>
-              <input className="grow" name="body" minLength={3} maxLength={140} placeholder="New penalty" required />
+              <input className="grow" name="body" minLength={3} maxLength={140} aria-label="New backup penalty" placeholder="New penalty" required />
               <button>Add</button>
             </form>
           </div>

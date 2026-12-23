@@ -27,4 +27,8 @@ export async function share(text: string, url: string) {
   }
 }
 
+/** "2026-12-23" reads as "Wed 23 Dec". */
+export const fmtDay = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+
 export const appUrl = () => location.origin + location.pathname

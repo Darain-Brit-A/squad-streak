@@ -41,7 +41,7 @@ export function Reminders() {
               : (
                 <button disabled={busy} className={on ? 'ghost' : ''}
                   onClick={() => run(() => on ? disablePush(api) : enablePush(api, publicKey))}>
-                  {on ? 'Turn reminders off' : '🔔 Turn on reminders'}
+                  {on ? 'Turn reminders off' : 'Turn on reminders'}
                 </button>
               )}
             <button className="ghost" disabled={busy} onClick={() => run(testNotification)}>Send a test notification</button>

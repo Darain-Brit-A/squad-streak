@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FeedEvent } from '../api/types'
 import { Loading, Photo, useAction, useApp, useLoad } from '../components/ui'
+import { fmtDay } from '../lib/util'
 
 const EMOJI = ['👏', '🔥', '😂', '💪', '👀']
 
@@ -19,10 +20,10 @@ function describe(e: FeedEvent) {
     case 'penalty_vetoed': return `${who} used a veto`
     case 'penalty_submitted': return `${who} sent proof for “${d.body}”`
     case 'penalty_rejected': return `${e.subject}'s proof was rejected`
-    case 'penalty_completed': return `${e.subject} completed “${d.body}” ✓`
-    case 'penalty_failed': return `${e.subject} failed “${d.body}” 💀`
+    case 'penalty_completed': return `${e.subject} completed “${d.body}”`
+    case 'penalty_failed': return `${e.subject} failed “${d.body}”`
     case 'penalty_voided': return `${e.actor} cancelled ${e.subject}'s penalty`
-    case 'away': return `${who} is away ${d.from} to ${d.to}`
+    case 'away': return `${who} is away ${fmtDay(d.from)} to ${fmtDay(d.to)}`
     case 'settings': return `${who} changed the group settings`
     default: return e.type
   }
@@ -39,7 +40,7 @@ export function Feed() {
 
   return (
     <>
-      <h1>Trackside talk.</h1>
+      <h1>Trackside talk</h1>
       {events.map((e) => (
         <div className="card" key={e.id}>
           <div className="row">

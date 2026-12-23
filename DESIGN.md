@@ -17,5 +17,6 @@ Barlow Condensed for headlines, numbers, buttons and tabs. Barlow for everything
 - A runner's position is finished tasks over due tasks. Not checked in is the start line.
 - Dashed trail means still running, solid means finished. The count is always written too.
 - Emoji are only people's avatars, task pictures and reactions. Interface icons come from `src/components/icons.tsx`.
-- Buttons are 44px or taller. Motion is the runner moving, and it stops under reduced motion.
+- Buttons are 44px or taller. Motion is a runner sliding when they really move and a small press on buttons; both stop under reduced motion.
+- Headlines have no full stop. Controls use words, not symbols or emoji.
 - Voice: friends teasing you. Loud and a bit dramatic, never cruel.

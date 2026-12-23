@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Penalty } from '../api/types'
 import { ErrorText, Loading, Photo, PhotoInput, useAction, useApp, useLoad } from '../components/ui'
-import { timeLeft } from '../lib/util'
+import { fmtDay, timeLeft } from '../lib/util'
 
 const needsMe = (p: Penalty) =>
   (p.mine && p.status === 'assigned') ||
@@ -10,7 +10,7 @@ const needsMe = (p: Penalty) =>
 
 const LABEL = {
   open: 'Friends are deciding', assigned: 'To do', submitted: 'Waiting for approval',
-  completed: 'Completed ✓', failed: 'Failed ✗', voided: 'Cancelled',
+  completed: 'Completed', failed: 'Failed', voided: 'Cancelled',
 }
 
 export function Penalties() {
@@ -25,7 +25,7 @@ export function Penalties() {
   ]
   return (
     <>
-      <h1>{active.length ? `${active.length} penalty ${active.length === 1 ? 'lap' : 'laps'} to settle.` : 'Nobody is in trouble. Yet.'}</h1>
+      <h1>{active.length ? `${active.length} penalty ${active.length === 1 ? 'lap' : 'laps'} to settle` : 'Nobody is in trouble. Yet'}</h1>
       {!data.length && <p className="empty">When someone misses a day, you all pick their punishment here.</p>}
       {sections.map(([title, list]) => list.length > 0 && (
         <section key={title}>
@@ -52,7 +52,7 @@ function PenaltyCard({ p }: { p: Penalty }) {
         <span className="avatar">{p.emoji}</span>
         <div className="grow">
           <span className="who">{p.mine ? 'You' : p.name}</span>
-          <div className="muted">{p.day}{p.level > 1 ? ` · level ${p.level}` : ''}</div>
+          <div className="muted">{fmtDay(p.day)}{p.level > 1 ? ` · level ${p.level}` : ''}</div>
         </div>
         <span className="badge">{LABEL[p.status]}</span>
       </div>
@@ -72,7 +72,7 @@ function PenaltyCard({ p }: { p: Penalty }) {
                 </button>
               ))}
               <div className="row">
-                <input className="grow" value={text} maxLength={140} placeholder="Suggest a penalty, e.g. 50 squats"
+                <input className="grow" value={text} maxLength={140} aria-label="Suggest a penalty" placeholder="e.g. 50 squats"
                   onChange={(e) => setText(e.target.value)} />
                 <button disabled={busy || text.trim().length < 3}
                   onClick={() => run(() => api.rpc('propose_penalty', { p_id: p.id, p_body: text }))}>
@@ -89,7 +89,7 @@ function PenaltyCard({ p }: { p: Penalty }) {
           <p className="muted">{timeLeft(p.due_at!, api.now())} left{p.attempts > 0 ? ' · last proof was rejected, try again' : ''}</p>
           {p.mine && (
             <>
-              <input value={note} maxLength={280} placeholder="Note (optional)" onChange={(e) => setNote(e.target.value)} />
+              <input value={note} aria-label="Note" maxLength={280} placeholder="Note (optional)" onChange={(e) => setNote(e.target.value)} />
               <PhotoInput disabled={busy} label="Send proof" onPhoto={(photo) => run(async () => {
                 const path = await api.uploadProof(groupId, photo)
                 return api.rpc('submit_penalty', { p_id: p.id, p_note: note, p_proof: path })
@@ -115,9 +115,9 @@ function PenaltyCard({ p }: { p: Penalty }) {
           {p.eligible && (
             <div className="row">
               <button className={`grow ${p.my_review === true ? '' : 'ghost'}`} disabled={busy} aria-pressed={p.my_review === true}
-                onClick={() => run(() => api.rpc('review_penalty', { p_id: p.id, p_approve: true }))}>👍 Approve</button>
+                onClick={() => run(() => api.rpc('review_penalty', { p_id: p.id, p_approve: true }))}>Approve</button>
               <button className={`grow ${p.my_review === false ? '' : 'ghost'}`} disabled={busy} aria-pressed={p.my_review === false}
-                onClick={() => run(() => api.rpc('review_penalty', { p_id: p.id, p_approve: false }))}>👎 Reject</button>
+                onClick={() => run(() => api.rpc('review_penalty', { p_id: p.id, p_approve: false }))}>Reject</button>
             </div>
           )}
         </>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { MemberDetail, Stat } from '../api/types'
 import { Loading, useApp, useLoad } from '../components/ui'
+import { fmtDay } from '../lib/util'
 
 const MARK: Record<string, string> = { perfect: '✓', partial: '~', missed: '✗', rest: '·', away: 'A', unobserved: '' }
 
@@ -12,7 +13,7 @@ export function Ranks() {
   const shame = data.filter((s) => s.failed > 0).sort((a, b) => b.failed - a.failed)
   return (
     <>
-      <h1>{data.length > 1 && data[0].points > 0 ? `${data[0].name} is out in front.` : 'Nobody has scored yet.'}</h1>
+      <h1>{!data[0]?.points ? 'Nobody has scored yet' : data[1]?.points === data[0].points ? "It's neck and neck" : `${data[0].name} is out in front`}</h1>
       {data.map((s, i) => (
         <div className={`card ${i === 0 && s.points > 0 ? 'first' : ''}`} key={s.user_id}>
           <button className="bare row" aria-expanded={open === s.user_id}
@@ -60,7 +61,7 @@ function Member({ userId }: { userId: string }) {
       </div>
       <p className="muted">✓ perfect · ~ partial · ✗ missed · A away</p>
       <p>{data.tasks.map((t) => `${t.emoji} ${t.title}`).join(' · ') || 'No tasks yet'}</p>
-      {data.misses.slice(0, 5).map((m) => <div className="muted" key={m.day + m.label}>{m.day}: {m.label}</div>)}
+      {data.misses.slice(0, 5).map((m) => <div className="muted" key={m.day + m.label}>{fmtDay(m.day)}: {m.label}</div>)}
     </>
   )
 }

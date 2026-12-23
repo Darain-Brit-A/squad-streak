@@ -11,23 +11,26 @@ const heckle = (m: TodayMember) => share(
     : `${m.name} hasn't even laced up. Open the app or we choose your penalty.`,
   appUrl())
 
-function headline(runners: TodayMember[], last: TodayMember | undefined, me: string) {
-  if (runners.length < 2) return 'Just you on the track.'
-  if (!last) return 'Everyone crossed the line.'
-  if (runners.every((m) => progress(m) === 0)) return 'Nobody has moved yet.'
-  return last.user_id === me ? "You're trailing. Move." : `${last.name} is trailing.`
+function headline(members: TodayMember[], back: TodayMember[], me: string) {
+  if (members.length < 2) return 'Just you on the track'
+  if (!back.length) return 'Everyone crossed the line'
+  if (back.length > 1 && back.length === members.filter((m) => !m.away).length && progress(back[0]) === 0) return 'Nobody has moved yet'
+  const names = back.map((m) => (m.user_id === me ? 'you' : m.name)).sort((a) => (a === 'you' ? -1 : 0))
+  if (names.length > 2) return `${names.length} of you are trailing`
+  if (names.length === 2) return `${names[0] === 'you' ? 'You' : names[0]} and ${names[1]} are trailing`
+  return names[0] === 'you' ? "You're trailing. Move" : `${names[0]} is trailing`
 }
 
 export function Track({ members, me, left }: { members: TodayMember[]; me: string; left: string }) {
-  const runners = members.filter((m) => !m.away)
   const sorted = [...members].sort((a, b) => Number(a.away) - Number(b.away) || progress(b) - progress(a))
-  const last = sorted.filter(behind).at(-1)
-  const target = last && last.user_id !== me ? last : undefined
+  const trailing = sorted.filter(behind)
+  const back = trailing.filter((m) => progress(m) === progress(trailing.at(-1)!))
+  const target = back.find((m) => m.user_id !== me)
 
   return (
     <>
       <div className="scoreline">
-        <h1>{headline(runners, last, me)}</h1>
+        <h1>{headline(members, back, me)}</h1>
         <p className="clock"><strong>{left}</strong>until the whistle</p>
       </div>
       <ul className="track" aria-label="Today's race">
@@ -37,8 +40,7 @@ export function Track({ members, me, left }: { members: TodayMember[]; me: strin
           const lane = (
             <>
               <span className="lane-name">{m.user_id === me ? 'You' : m.name}</span>
-              {/* The key replays the flash whenever this runner moves. */}
-              <span className="runner" key={label}><span aria-hidden>{m.emoji}</span> {label}</span>
+              <span className="pace"><span className="runner"><span aria-hidden>{m.emoji}</span> {label}</span></span>
             </>
           )
           return (

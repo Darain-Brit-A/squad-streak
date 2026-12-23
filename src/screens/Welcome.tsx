@@ -41,7 +41,7 @@ export function Welcome({ api, onDone }: { api: Api; onDone: () => void }) {
           {signUp ? 'I already have an account' : 'New here? Create an account'}
         </button>
       </form>
-      <p className="muted center">Forgot your password? Ask your group owner to reset it.</p>
+      <p className="muted center">Forgot your password? Ask whoever set up the app to reset it.</p>
     </main>
   )
 }

@@ -26,8 +26,12 @@ button, .button {
   font: 800 18px/1.1 var(--head); min-height: 44px; padding: 8px 20px; border-radius: 30px; border: 2px solid var(--ink);
   background: var(--ink); color: var(--chalk); cursor: pointer; display: inline-flex; align-items: center;
   justify-content: center; gap: 8px; transition: transform .15s cubic-bezier(.23, 1, .32, 1);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-button:active, .button:active { transform: scale(.96); }
+button:active, .button:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { button:not(:disabled):not(.lane-hit, .bare, .link):hover, .button:hover { filter: brightness(1.12); } }
+.clock, .points, .runner, .code, .rank { font-variant-numeric: tabular-nums; }
+button.lane-hit:focus-visible { outline-offset: -5px; }
 button:disabled, .disabled { opacity: .45; cursor: default; }
 .ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 .go { background: var(--infield); border-color: var(--infield); color: var(--infield-ink); min-width: 72px; }
@@ -74,13 +78,13 @@ header select, .demo select { width: auto; }
 .lane-hit { position: absolute; inset: 0; width: 100%; display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #fff; text-align: left; }
 button.lane-hit:active { transform: none; background: rgb(0 0 0 / .18); }
 .lane-name { position: absolute; left: 14px; top: 6px; font: 800 19px var(--head); max-width: calc(100% - 70px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.runner { position: absolute; z-index: 1; bottom: 7px; left: calc(14px + (100% - 142px) * var(--p)); width: 88px; height: 32px; border-radius: 16px;
-  background: #fff; color: #1d1311; font: 800 18px/32px var(--head); text-align: center; white-space: nowrap; animation: stride .5s cubic-bezier(.16, 1, .3, 1); }
+.pace { position: absolute; z-index: 1; left: 14px; bottom: 7px; width: calc(100% - 142px); transform: translateX(calc(var(--p) * 100%)); transition: transform .4s cubic-bezier(.77, 0, .175, 1); }
+.runner { display: block; width: 88px; height: 32px; border-radius: 16px;
+  background: #fff; color: #1d1311; font: 800 18px/32px var(--head); text-align: center; white-space: nowrap; }
 /* Dashed while still running, solid once over the line. */
 .lane::before { content: ''; position: absolute; left: 14px; bottom: 22px; width: calc((100% - 142px) * var(--p)); border-top: 3px dashed rgb(255 255 255 / .75); }
 .lane.finished::before { border-top-style: solid; }
 .lane.mine .runner { background: var(--bib); }
-@keyframes stride { from { transform: translateX(-18px); box-shadow: 0 0 0 4px var(--bib); } to { transform: none; box-shadow: 0 0 0 0 var(--bib); } }
 .taunt { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 -16px; padding: 12px 16px; background: var(--night); color: var(--night-ink); }
 .taunt strong { font: 800 1.3rem/1.1 var(--head); }
 
@@ -88,6 +92,7 @@ button.lane-hit:active { transform: none; background: rgb(0 0 0 / .18); }
 .list > .task { display: grid; gap: 10px; padding: 14px 0; border-bottom: 2px solid var(--line); }
 .list > .task > * { min-width: 0; }
 .task.done strong { color: var(--infield); }
+.task .proof { max-height: 160px; }
 
 /* Penalties */
 .penalty .who { font: 800 1.35rem var(--head); }
@@ -127,5 +132,5 @@ nav a { flex: 1; max-width: 112px; position: relative; display: grid; justify-it
   color: var(--night-muted); text-decoration: none; font: 700 15px var(--head); }
 nav a[aria-current] { color: var(--bib); }
 .count { position: absolute; top: 4px; left: calc(50% + 8px); background: var(--track); color: #fff; border-radius: 99px; min-width: 20px; text-align: center; }
-.demo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 8px; font-size: .9rem; border-bottom: 2px dashed var(--track); }
+.demo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 8px 8px 8px; font-size: .9rem; border-bottom: 2px dashed var(--track); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

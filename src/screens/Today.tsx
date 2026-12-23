@@ -44,6 +44,9 @@ function TaskRow({ task }: { task: TodayTask }) {
   // A tap that would finish a photo task has to go through the photo button instead.
   const needsPhoto = task.proof_required && !task.proof_path
   const stepFinishes = needsPhoto && task.value + 1 >= task.target
+  const typed = value !== '' && Number(value) !== task.value
+  const photoAmount = !numeric ? 1 : typed || !countable ? Number(value) : stepFinishes ? task.target : task.value
+  const open = task.proof_required || more
 
   return (
     <div className={`task ${task.done ? 'done' : ''}`}>
@@ -65,7 +68,7 @@ function TaskRow({ task }: { task: TodayTask }) {
       {task.proof_path && <Photo path={task.proof_path} />}
       {!task.done && (
         <>
-          {numeric && !countable && (
+          {numeric && (!countable || open) && (
             <div className="row">
               <input className="grow" type="number" inputMode="decimal" min="0" step="any" value={value}
                 aria-label={`Total today in ${task.unit || 'count'}`} placeholder={`Total today (${task.unit || 'count'})`}
@@ -73,15 +76,15 @@ function TaskRow({ task }: { task: TodayTask }) {
               {!needsPhoto && <button className="go" disabled={busy || !value} onClick={() => log(amount)}>Save</button>}
             </div>
           )}
-          {task.proof_required || more ? (
+          {open ? (
             <div className="row">
               <input className="grow" value={note} maxLength={280} aria-label="Note" placeholder="Note (optional)"
                 onChange={(e) => setNote(e.target.value)} />
               <PhotoInput disabled={busy || (numeric && !countable && !value)} label="Photo"
-                onPhoto={(photo) => log(countable ? task.target : amount, photo)} />
+                onPhoto={(photo) => log(photoAmount, photo)} />
             </div>
           ) : (
-            <button className="link" onClick={() => setMore(true)}>Add a note or photo</button>
+            <button className="link" onClick={() => setMore(true)}>{countable ? 'Type an amount, add a note or photo' : 'Add a note or photo'}</button>
           )}
         </>
       )}

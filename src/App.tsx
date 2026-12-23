@@ -122,7 +122,7 @@ export function App() {
     <AppContext.Provider value={{ api, groupId: group.id, userId, version, refresh }}>
       {demo && (
         <div className="demo">
-          <span>Demo · you are</span>
+          <span>Demo</span>
           <select aria-label="Demo friend" value={userId} onChange={(e) => {
             demo.switchTo(e.target.value)
             setHome(undefined)
