@@ -5,7 +5,7 @@ import { FRIENDS } from './api/friends'
 import type { Api, Home } from './api/types'
 import { Icon } from './components/icons'
 import { AppContext, clearCache, Loading } from './components/ui'
-import { disablePush } from './lib/push'
+import { disablePush, resyncPush } from './lib/push'
 import { Feed } from './screens/Feed'
 import { Me } from './screens/Me'
 import { JoinOrCreate, ProfileForm } from './screens/Onboarding'
@@ -73,6 +73,8 @@ export function App() {
     setUserId(null)
   }), [api])
   useEffect(() => { if (api && userId) api.deleteOldProofs().catch(() => {}) }, [api, userId])
+  const known = !!home?.profile
+  useEffect(() => { if (api && known && !api.demo) resyncPush(api).catch(() => {}) }, [api, userId, known])
   useEffect(() => {
     const on = () => { if (document.visibilityState === 'visible') refresh() }
     document.addEventListener('visibilitychange', on)

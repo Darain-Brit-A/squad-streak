@@ -29,8 +29,18 @@ export async function enablePush(api: Api, publicKey: string) {
   const registration = await worker()
   const key = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
   const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
+  await save(api, subscription)
+}
+
+async function save(api: Api, subscription: PushSubscription) {
   const { endpoint, keys } = subscription.toJSON()
   await api.rpc('save_push', { p_endpoint: endpoint, p_p256dh: keys!.p256dh, p_auth: keys!.auth })
+}
+
+/** Tells the server about this phone again. Otherwise reminders could show as on here while the server has no record. */
+export async function resyncPush(api: Api) {
+  const subscription = await currentSubscription()
+  if (subscription) await save(api, subscription)
 }
 
 export async function disablePush(api: Api) {
