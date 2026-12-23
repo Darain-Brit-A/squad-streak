@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react'
 import type { Api } from '../api/types'
 import { ErrorText, Field } from '../components/ui'
 
-export function Welcome({ api, notice, onDone }: { api: Api; notice?: string; onDone: () => void }) {
-  const [signUp, setSignUp] = useState(false)
+export function Welcome({ api, notice, invited, onDone }: { api: Api; notice?: string; invited?: boolean; onDone: () => void }) {
+  const [signUp, setSignUp] = useState(!!invited)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -29,6 +29,7 @@ export function Welcome({ api, notice, onDone }: { api: Api; notice?: string; on
       <div className="start" aria-hidden />
       <h1>Squad Streak</h1>
       <p className="muted">Keep up with your friends. Miss a day and they pick your penalty.</p>
+      {invited && <p><strong>Your friends saved you a lane.</strong> Create an account, then join their group.</p>}
       {notice && <p role="status"><strong>{notice}</strong></p>}
       <form onSubmit={submit} className="card">
         <Field label="Email"><input name="email" type="email" autoComplete="email" required /></Field>

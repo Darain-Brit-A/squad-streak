@@ -117,7 +117,7 @@ export function App() {
       </main>
     )
   }
-  if (!userId) return <Welcome api={api} notice={notice} onDone={async () => { setNotice(''); setUserId(await api.session()) }} />
+  if (!userId) return <Welcome api={api} notice={notice} invited={!!invite} onDone={async () => { setNotice(''); setUserId(await api.session()) }} />
   if (!home) return <main><Loading error={error} retry={refresh} /></main>
 
   if (!home.profile) {

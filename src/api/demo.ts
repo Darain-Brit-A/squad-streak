@@ -7,6 +7,7 @@ import m3 from '../../supabase/migrations/003_rpc.sql?raw'
 import m4 from '../../supabase/migrations/004_access.sql?raw'
 import m6 from '../../supabase/migrations/006_progress.sql?raw'
 import m7 from '../../supabase/migrations/007_second_chances.sql?raw'
+import { plainError } from '../lib/errors'
 import { FRIENDS } from './friends'
 import type { Api } from './types'
 
@@ -100,7 +101,7 @@ export async function demoApi() {
     onSignedOut: () => () => {},
     changePassword: async () => { throw new Error('Passwords are not used in demo mode.') },
     async rpc(name, args) {
-      const result = await call<any>(me, name, args)
+      const result = await call<any>(me, name, args).catch((e) => { throw new Error(plainError(e.message)) })
       if (!READS.test(name)) changed()
       return result
     },

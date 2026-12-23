@@ -1,6 +1,8 @@
 /** Shrink a camera photo to about 100 KB. Redrawing also removes location metadata. */
 export async function compress(file: File): Promise<Blob> {
-  const image = await createImageBitmap(file, { imageOrientation: 'from-image' })
+  const image = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
+    throw new Error('This phone cannot read that photo. Take a new one, or pick a JPEG.')
+  })
   const scale = Math.min(1, 1280 / Math.max(image.width, image.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(image.width * scale)

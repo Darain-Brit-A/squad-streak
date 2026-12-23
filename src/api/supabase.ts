@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { plainError } from '../lib/errors'
 import { forgetPhotos, photoUrl } from '../lib/photos'
 import type { Api } from './types'
 
@@ -8,7 +9,7 @@ export function supabaseApi(url: string, key: string): Api {
   const fail = (error: { message: string; status?: number } | null) => {
     if (!error) return
     if (error.status === 429) throw new Error('Too many tries. Wait a few minutes.')
-    throw new Error(error.message)
+    throw new Error(plainError(error.message))
   }
   const uid = async () => (await client.auth.getSession()).data.session?.user.id ?? null
 
