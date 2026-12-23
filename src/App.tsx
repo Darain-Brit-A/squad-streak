@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createApi } from './api'
 import type { DemoApi } from './api/demo'
 import { FRIENDS } from './api/friends'
@@ -35,6 +35,7 @@ export function App() {
   const [groupId, setGroupId] = useState(localStorage.getItem('squad-group') ?? '')
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const route = useHash()
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
@@ -52,20 +53,25 @@ export function App() {
   }, [])
   useEffect(start, [start])
 
-  const loading = useRef<Promise<void> | null>(null)
   const refresh = useCallback(async () => {
     if (!api || !userId) return
     // open_app is the daily check-in; it also applies anything that has become due.
-    const run = api.rpc<Home>('open_app').then(
+    await api.rpc<Home>('open_app').then(
       (h) => { setHome(h); setVersion((v) => v + 1); setError('') },
       (e) => setError(e.message),
     )
-    loading.current = run
-    await run
   }, [api, userId])
 
   // Also runs when the connection comes back, to catch up at once. Not in the background: that is no check-in.
   useEffect(() => { if (online && document.visibilityState === 'visible') refresh() }, [refresh, online])
+  // Also covers a session the server ended. Without this the app is stuck on "permission denied" until restarted.
+  useEffect(() => api?.onSignedOut(() => {
+    clearCache()
+    setHome(undefined)
+    setError('')
+    setNotice('You were signed out. Sign in to carry on.')
+    setUserId(null)
+  }), [api])
   useEffect(() => { if (api && userId) api.deleteOldProofs().catch(() => {}) }, [api, userId])
   useEffect(() => {
     const on = () => { if (document.visibilityState === 'visible') refresh() }
@@ -97,6 +103,7 @@ export function App() {
     await api!.signOut()
     clearCache()
     setHome(undefined)
+    setNotice('')
     setUserId(await api!.session())
   }
 
@@ -108,7 +115,7 @@ export function App() {
       </main>
     )
   }
-  if (!userId) return <Welcome api={api} onDone={async () => setUserId(await api.session())} />
+  if (!userId) return <Welcome api={api} notice={notice} onDone={async () => { setNotice(''); setUserId(await api.session()) }} />
   if (!home) return <main><Loading error={error} retry={refresh} /></main>
 
   if (!home.profile) {

@@ -7,6 +7,8 @@ export interface Api {
   signUp(email: string, password: string): Promise<void>
   signIn(email: string, password: string): Promise<void>
   signOut(): Promise<void>
+  /** Calls back when the session ends, by signing out or because the server no longer accepts it. */
+  onSignedOut(callback: () => void): () => void
   changePassword(password: string): Promise<void>
   rpc<T = any>(name: string, args?: Record<string, unknown>): Promise<T>
   uploadProof(groupId: string, photo: Blob): Promise<string>

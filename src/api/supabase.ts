@@ -24,7 +24,12 @@ export function supabaseApi(url: string, key: string): Api {
       fail((await client.auth.signInWithPassword({ email, password })).error)
     },
     async signOut() {
-      fail((await client.auth.signOut()).error)
+      // This phone only: the default would sign out every other device as well.
+      fail((await client.auth.signOut({ scope: 'local' })).error)
+    },
+    onSignedOut(callback) {
+      const { data } = client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') callback() })
+      return () => data.subscription.unsubscribe()
     },
     async changePassword(password) {
       fail((await client.auth.updateUser({ password })).error)

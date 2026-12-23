@@ -97,6 +97,7 @@ export async function demoApi() {
     signUp: async () => {},
     signIn: async () => {},
     signOut: async () => api.switchTo(FRIENDS[0].id),
+    onSignedOut: () => () => {},
     changePassword: async () => { throw new Error('Passwords are not used in demo mode.') },
     async rpc(name, args) {
       const result = await call<any>(me, name, args)
