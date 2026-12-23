@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { forgetPhotos, photoUrl } from '../lib/photos'
 import type { Api } from './types'
 
 export function supabaseApi(url: string, key: string): Api {
@@ -28,7 +29,11 @@ export function supabaseApi(url: string, key: string): Api {
       fail((await client.auth.signOut({ scope: 'local' })).error)
     },
     onSignedOut(callback) {
-      const { data } = client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') callback() })
+      const { data } = client.auth.onAuthStateChange((event) => {
+        if (event !== 'SIGNED_OUT') return
+        void forgetPhotos()
+        callback()
+      })
       return () => data.subscription.unsubscribe()
     },
     async changePassword(password) {
@@ -44,10 +49,12 @@ export function supabaseApi(url: string, key: string): Api {
       fail((await client.storage.from('proofs').upload(path, photo, { contentType: 'image/jpeg' })).error)
       return path
     },
-    async proofUrl(path) {
-      const { data } = await client.storage.from('proofs').createSignedUrl(path, 3600)
-      return data?.signedUrl ?? null
-    },
+    proofUrl: (path) => photoUrl(path, async () => {
+      const { data, error } = await client.storage.from('proofs').download(path)
+      if (error && (error as { statusCode?: string }).statusCode === '404') return null
+      fail(error)
+      return data
+    }),
     async deleteProof(path) {
       fail((await client.storage.from('proofs').remove([path])).error)
     },

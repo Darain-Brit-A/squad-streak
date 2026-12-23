@@ -96,7 +96,8 @@ export function PhotoInput({ onPhoto, label = 'Add photo', disabled }:
 
 export function Photo({ path }: { path: string }) {
   const { api } = useApp()
-  const { data } = useLoad(() => api.proofUrl(path), [path])
+  const { data, error, retry } = useLoad(() => api.proofUrl(path), [path])
+  if (error) return <p className="muted">The photo did not load. <button className="link" onClick={retry}>Try again</button></p>
   if (data === null) return <p className="muted">Photo expired</p>
   return data ? <img className="proof" src={data} alt="Proof photo" /> : null
 }

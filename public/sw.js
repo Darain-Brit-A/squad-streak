@@ -1,10 +1,11 @@
 // Keeps the app shell available offline. Data always comes from the server.
-const CACHE = 'squad-v4'
+const CACHE = 'squad-v5'
+const PHOTOS = 'squad-photos' // filled by src/lib/photos.ts
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== PHOTOS).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()))
 })
 

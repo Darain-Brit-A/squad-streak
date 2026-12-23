@@ -12,7 +12,7 @@ export interface Api {
   changePassword(password: string): Promise<void>
   rpc<T = any>(name: string, args?: Record<string, unknown>): Promise<T>
   uploadProof(groupId: string, photo: Blob): Promise<string>
-  /** Short-lived URL, or null if the photo has been deleted. */
+  /** URL that works in this tab, or null if the photo has been deleted. Fails if it could not be loaded. */
   proofUrl(path: string): Promise<string | null>
   /** Removes your own photo if nothing uses it any more; otherwise does nothing. */
   deleteProof(path: string): Promise<void>
