@@ -64,8 +64,8 @@ export function App() {
     await run
   }, [api, userId])
 
-  // Also runs when the connection comes back, to catch up at once.
-  useEffect(() => { if (online) refresh() }, [refresh, online])
+  // Also runs when the connection comes back, to catch up at once. Not in the background: that is no check-in.
+  useEffect(() => { if (online && document.visibilityState === 'visible') refresh() }, [refresh, online])
   useEffect(() => { if (api && userId) api.deleteOldProofs().catch(() => {}) }, [api, userId])
   useEffect(() => {
     const on = () => { if (document.visibilityState === 'visible') refresh() }

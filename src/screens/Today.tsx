@@ -1,21 +1,42 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { GroupInfo, Today as Data, TodayTask } from '../api/types'
 import { ErrorText, Loading, Photo, PhotoInput, useAction, useApp, useLoad } from '../components/ui'
 import { Track } from '../components/Track'
 import { InstallCard } from '../components/InstallCard'
+import { clockSkew, msLeft, settleTaps, type Taps } from '../lib/lap'
 import { appUrl, share, timeLeft } from '../lib/util'
 import { TaskForm } from './TaskForm'
 
+/** The phone's clock, kept fresh: every 20 seconds, at the moment given, and when the app is reopened. */
+function usePhoneNow(until?: number) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const on = () => setNow(Date.now())
+    const every = setInterval(on, 20_000)
+    const once = until === undefined ? undefined : setTimeout(on, Math.max(0, until - Date.now()))
+    document.addEventListener('visibilitychange', on)
+    return () => { clearInterval(every); clearTimeout(once); document.removeEventListener('visibilitychange', on) }
+  }, [until])
+  return now
+}
+
 export function Today() {
-  const { api, groupId, userId, version } = useApp()
-  const { data, error, retry } = useLoad<Data>(() => api.rpc('get_today', { p_group: groupId }), [groupId, version], `today:${groupId}:${userId}`)
+  const { api, groupId, userId, version, refresh } = useApp()
+  const { data, error, retry } = useLoad<Data & { skew: number }>(async () => {
+    const day = await api.rpc<Data>('get_today', { p_group: groupId })
+    return { ...day, skew: clockSkew(day.now, Date.now()) }
+  }, [groupId, version], `today:${groupId}:${userId}`)
   const [adding, setAdding] = useState(false)
+  const now = usePhoneNow(data && Date.parse(data.ends_at) - data.skew)
   if (!data) return <Loading error={error} retry={retry} />
+  // Yesterday's rows must not be tappable: their totals would be saved as today's. Starting the day takes a tap,
+  // because loading it is a check-in and a screen left on overnight should not count as one.
+  if (msLeft(data.ends_at, data.skew, now) <= 0) return <NewDay onStart={refresh} />
   const open = data.tasks.filter((t) => !t.done).length
 
   return (
     <>
-      <Track members={data.members} me={userId} left={timeLeft(data.ends_at, Date.parse(data.now))} />
+      <Track members={data.members} me={userId} left={timeLeft(data.ends_at, now + data.skew)} />
       {data.members.length === 1 && <Invite />}
       {data.tasks.length > 0 && !open
         ? <Finished />
@@ -28,6 +49,19 @@ export function Today() {
         ? <TaskForm onClose={() => setAdding(false)} />
         : <button className="ghost wide" onClick={() => setAdding(true)}>Add a task</button>}
       <InstallCard />
+    </>
+  )
+}
+
+function NewDay({ onStart }: { onStart: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
+  return (
+    <>
+      <h1>New day, new race</h1>
+      <p>Yesterday's lap is closed. Line up for today's.</p>
+      <button className="wide" disabled={busy} onClick={async () => { setBusy(true); await onStart(); setBusy(false) }}>
+        {busy ? 'Lining up' : "Start today's lap"}
+      </button>
     </>
   )
 }
@@ -59,11 +93,12 @@ function Invite() {
 function TaskRow({ task }: { task: TodayTask }) {
   const { api, groupId, refresh } = useApp()
   const { busy, error, run } = useAction()
-  const [pending, setPending] = useState<number>()
+  const [taps, setTaps] = useState<Taps>()
+  useEffect(() => setTaps((t) => settleTaps(t, Number(task.value))), [task])
   const [tapError, setTapError] = useState('')
   const queue = useRef(Promise.resolve())
   const latest = useRef(0)
-  const shown = pending ?? task.value
+  const shown = taps?.total ?? task.value
   const [draft, setDraft] = useState<string>()
   const value = draft ?? (shown ? String(shown) : '')
   const [note, setNote] = useState(task.note)
@@ -83,7 +118,7 @@ function TaskRow({ task }: { task: TodayTask }) {
   // The API takes the day's total, so saving each tap in order is safe.
   const bump = () => {
     const n = shown + 1
-    setPending(n)
+    setTaps({ total: n, saved: false })
     setDraft(undefined)
     setTapError('')
     navigator.vibrate?.(n >= task.target ? [20, 40, 20] : 10)
@@ -91,14 +126,17 @@ function TaskRow({ task }: { task: TodayTask }) {
     queue.current = queue.current.then(async () => {
       try {
         await api.rpc('log_task', { p_task: task.id, p_value: n, p_note: note, p_proof: null })
-        if (latest.current === n) { await refresh(); setPending((p) => (p === n ? undefined : p)) }
+        if (latest.current !== n) return
+        await refresh()
+        // From here on, whatever loads next is the truth.
+        setTaps((t) => (t?.total === n ? { ...t, saved: true } : t))
       } catch (e: any) {
-        setPending(undefined)
+        setTaps(undefined)
         setTapError(e.message)
       }
     })
   }
-  const done = task.done || (!task.proof_required && shown >= task.target && pending !== undefined)
+  const done = task.done || (!task.proof_required && shown >= task.target && !!taps)
 
   // A tap that would finish a photo task has to go through the photo button instead.
   const needsPhoto = task.proof_required && !task.proof_path
@@ -119,7 +157,7 @@ function TaskRow({ task }: { task: TodayTask }) {
           </div>
         </div>
         {done
-          ? <button className="ghost small" disabled={busy || pending !== undefined} onClick={undo}>Undo</button>
+          ? <button className="ghost small" disabled={busy || !!taps} onClick={undo}>Undo</button>
           : countable && !stepFinishes
             ? <button className="go" disabled={busy} aria-label={`+1 ${task.title}`} onClick={bump}>+1</button>
             : !numeric && !needsPhoto && <button className="go" disabled={busy} onClick={() => log(1)}>Done</button>}
