@@ -17,7 +17,7 @@ It installs on any phone from the browser, with no app store.
 6. Fail and it escalates, up to level 3, then the wall of shame.
 
 Fair play: you get one veto for unsafe or impossible penalties, you can book away days in advance, your join day
-never counts, and days when the server was down punish nobody.
+never counts, a task you add for yourself is free on its first day, and days when the server was down punish nobody.
 
 ## Features
 

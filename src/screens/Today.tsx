@@ -76,6 +76,10 @@ function TaskRow({ task }: { task: TodayTask }) {
     const proof = photo ? await api.uploadProof(groupId, photo) : null
     await api.rpc('log_task', { p_task: task.id, p_value: n, p_note: note, p_proof: proof })
   })
+  const undo = () => run(async () => {
+    await api.rpc('undo_log', { p_task: task.id })
+    if (task.proof_path) await api.deleteProof(task.proof_path).catch(() => {}) // tidying up; the undo itself worked
+  })
   // The API takes the day's total, so saving each tap in order is safe.
   const bump = () => {
     const n = shown + 1
@@ -111,11 +115,11 @@ function TaskRow({ task }: { task: TodayTask }) {
           <strong>{task.title}</strong>
           <div className="muted">
             {numeric ? `${shown} of ${task.target} ${task.unit}` : done ? 'Done' : 'Not done'}
-            {task.group ? ' · everyone' : ''}{task.proof_required ? ' · photo needed' : ''}
+            {task.group ? ' · everyone' : ''}{task.proof_required ? ' · photo needed' : ''}{task.free && !done ? ' · free today, counts from tomorrow' : ''}
           </div>
         </div>
         {done
-          ? <button className="ghost small" disabled={busy || pending !== undefined} onClick={() => run(() => api.rpc('undo_log', { p_task: task.id }))}>Undo</button>
+          ? <button className="ghost small" disabled={busy || pending !== undefined} onClick={undo}>Undo</button>
           : countable && !stepFinishes
             ? <button className="go" disabled={busy} aria-label={`+1 ${task.title}`} onClick={bump}>+1</button>
             : !numeric && !needsPhoto && <button className="go" disabled={busy} onClick={() => log(1)}>Done</button>}

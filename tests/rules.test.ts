@@ -251,3 +251,63 @@ test('the race counts part-done tasks', async () => {
   const { members: [me] } = await h.rpc(a, 'get_today', { p_group: gid })
   expect([me.due, me.done, Number(me.progress)]).toEqual([1, 0, 0.25])
 })
+
+describe('taking mistakes back', () => {
+  test('the first day of your own task is free, the second is not', async () => {
+    const { gid, ids: [a, b] } = await h.group(['Asha', 'Ben'])
+    await h.at('2026-03-03T22:50:00Z')
+    for (const id of [a, b]) await h.rpc(id, 'open_app')
+    const typo = await task(b, gid, { p_title: 'Steps', p_target: 80000 })
+    await h.rpc(b, 'archive_task', { p_task: typo })
+    const run = await task(b, gid)
+    const both = await h.rpc(b, 'get_today', { p_group: gid })
+    expect(both.tasks.map((t: any) => t.free)).toEqual([true, true])
+    await h.at('2026-03-04T10:00:00Z')
+    for (const id of [a, b]) await h.rpc(id, 'open_app')
+    expect(await penalties(a, gid)).toEqual([])
+    expect((await h.rpc(b, 'get_today', { p_group: gid })).tasks).toMatchObject([{ id: run, free: false }])
+    await h.at('2026-03-05T01:00:00Z')
+    await h.tick()
+    expect((await penalties(a, gid)).map((p) => p.reasons)).toEqual([['🏃 Run']])
+  })
+
+  test('doing a task on its free first day still earns a perfect day', async () => {
+    const { gid, ids: [a, b] } = await h.group(['Asha', 'Ben'])
+    await h.at('2026-03-03T10:00:00Z')
+    for (const id of [a, b]) await h.rpc(id, 'open_app')
+    await h.rpc(b, 'log_task', { p_task: await task(b, gid), p_value: 3 })
+    await task(b, gid, { p_title: 'Swim' }) // not done, and not held against them
+    await h.at('2026-03-04T01:00:00Z')
+    await h.tick()
+    expect(await penalties(a, gid)).toEqual([])
+    expect(await h.rows('select due, done, status from day_results where user_id = $1', [b]))
+      .toEqual([{ due: 1, done: 1, status: 'perfect' }])
+  })
+
+  test('a group task counts from its first day', async () => {
+    const { gid, ids } = await h.group(['Asha', 'Ben'])
+    await task(ids[0], gid, { p_for_group: true })
+    await missDay(gid, ids, [])
+    expect((await penalties(ids[0], gid)).map((p) => p.reasons)).toEqual([['🏃 Run'], ['🏃 Run']])
+  })
+
+  test('undo removes the post and frees only your own photo', async () => {
+    const { gid, ids: [a, b] } = await h.group(['Asha', 'Ben'])
+    const tid = await task(b, gid)
+    const path = await h.photo(b, gid)
+    const remove = (user: string) => h.as(user, `delete from storage.objects where name = $1 returning name`, [path])
+    const posts = async () => (await h.rpc<any[]>(a, 'get_feed', { p_group: gid })).filter((e) => e.type === 'task_done')
+    await h.rpc(b, 'log_task', { p_task: tid, p_value: 3, p_note: '', p_proof: path })
+    expect(await posts()).toHaveLength(1)
+    expect(await remove(b)).toEqual([]) // still the proof for a finished task
+    await h.rpc(b, 'undo_log', { p_task: tid })
+    expect(await posts()).toEqual([])
+    expect(await remove(a)).toEqual([])
+    expect(await remove(b)).toEqual([{ name: path }])
+    await h.rpc(b, 'log_task', { p_task: tid, p_value: 3 })
+    expect(await posts()).toHaveLength(1)
+    await h.at('2026-03-03T10:00:00Z')
+    await h.rpc(b, 'undo_log', { p_task: tid }) // yesterday's post stays
+    expect(await posts()).toHaveLength(1)
+  })
+})

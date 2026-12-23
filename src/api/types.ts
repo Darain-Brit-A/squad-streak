@@ -12,6 +12,8 @@ export interface Api {
   uploadProof(groupId: string, photo: Blob): Promise<string>
   /** Short-lived URL, or null if the photo has been deleted. */
   proofUrl(path: string): Promise<string | null>
+  /** Removes your own photo if nothing uses it any more; otherwise does nothing. */
+  deleteProof(path: string): Promise<void>
   deleteOldProofs(): Promise<void>
   subscribe(groupId: string, onChange: () => void): () => void
 }
@@ -23,6 +25,8 @@ export interface Home { profile: Profile | null; groups: Group[] }
 export interface TodayTask {
   id: string; title: string; emoji: string; target: number; unit: string; group: boolean
   proof_required: boolean; value: number; done: boolean; note: string; proof_path: string | null
+  /** Added today, so not doing it is no miss; missing until 007_second_chances.sql has been run. */
+  free?: boolean
 }
 export interface TodayMember {
   user_id: string; name: string; emoji: string; checked_in: boolean; away: boolean; due: number; done: number

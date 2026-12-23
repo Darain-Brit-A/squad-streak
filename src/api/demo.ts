@@ -6,6 +6,7 @@ import m2 from '../../supabase/migrations/002_private.sql?raw'
 import m3 from '../../supabase/migrations/003_rpc.sql?raw'
 import m4 from '../../supabase/migrations/004_access.sql?raw'
 import m6 from '../../supabase/migrations/006_progress.sql?raw'
+import m7 from '../../supabase/migrations/007_second_chances.sql?raw'
 import { FRIENDS } from './friends'
 import type { Api } from './types'
 
@@ -60,7 +61,9 @@ export async function demoApi() {
 
   const exists = await db.query<{ ok: boolean }>(`select to_regclass('public.demo_clock') is not null as ok`)
   if (!exists.rows[0].ok) await seed()
-  await db.exec(m6) // only replaces a function, so demos saved earlier get it too
+  // These only replace functions, so demos saved earlier get them too.
+  await db.exec(m6)
+  await db.exec(m7)
   const clock = await db.query<{ days: number }>('select days from demo_clock')
   let offset = clock.rows[0].days
   await setClock(offset)
@@ -114,6 +117,10 @@ export async function demoApi() {
     async proofUrl(path) {
       const { rows } = await db.query<{ url: string }>('select url from demo_files where path = $1', [path])
       return rows[0]?.url ?? null
+    },
+    async deleteProof(path) {
+      const gone = await as(me, 'delete from storage.objects where name = $1 returning name', [path])
+      if (gone.length) await db.query('delete from demo_files where path = $1', [path])
     },
     deleteOldProofs: async () => {},
     subscribe(_groupId, onChange) {

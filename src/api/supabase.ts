@@ -43,6 +43,9 @@ export function supabaseApi(url: string, key: string): Api {
       const { data } = await client.storage.from('proofs').createSignedUrl(path, 3600)
       return data?.signedUrl ?? null
     },
+    async deleteProof(path) {
+      fail((await client.storage.from('proofs').remove([path])).error)
+    },
     async deleteOldProofs() {
       const me = await uid()
       const { data: home } = await client.rpc('open_app')
