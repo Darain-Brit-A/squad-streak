@@ -238,3 +238,16 @@ describe('penalties', () => {
     expect(await h.rows('select label from misses')).toEqual([{ label: 'Did not check in' }])
   })
 })
+
+test('the race counts part-done tasks', async () => {
+  const h = await setup()
+  await h.at('2026-03-02T09:00:00Z')
+  const { gid, ids: [a] } = await h.group(['Ann'])
+  await h.rpc(a, 'create_task', {
+    p_group: gid, p_title: 'Water', p_emoji: '💧', p_target: 8, p_unit: 'glasses', p_weekdays: DAILY, p_proof: false, p_for_group: false,
+  })
+  const { tasks: [task] } = await h.rpc(a, 'get_today', { p_group: gid })
+  await h.rpc(a, 'log_task', { p_task: task.id, p_value: 2 })
+  const { members: [me] } = await h.rpc(a, 'get_today', { p_group: gid })
+  expect([me.due, me.done, Number(me.progress)]).toEqual([1, 0, 0.25])
+})

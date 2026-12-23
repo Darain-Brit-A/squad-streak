@@ -26,6 +26,8 @@ export interface TodayTask {
 }
 export interface TodayMember {
   user_id: string; name: string; emoji: string; checked_in: boolean; away: boolean; due: number; done: number
+  /** Tasks done counting part-done ones; missing until 006_progress.sql has been run. */
+  progress?: number
 }
 export interface Today { today: string; now: string; ends_at: string; tasks: TodayTask[]; members: TodayMember[] }
 

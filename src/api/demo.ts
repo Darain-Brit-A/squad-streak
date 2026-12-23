@@ -5,6 +5,7 @@ import m1 from '../../supabase/migrations/001_tables.sql?raw'
 import m2 from '../../supabase/migrations/002_private.sql?raw'
 import m3 from '../../supabase/migrations/003_rpc.sql?raw'
 import m4 from '../../supabase/migrations/004_access.sql?raw'
+import m6 from '../../supabase/migrations/006_progress.sql?raw'
 import { FRIENDS } from './friends'
 import type { Api } from './types'
 
@@ -59,6 +60,7 @@ export async function demoApi() {
 
   const exists = await db.query<{ ok: boolean }>(`select to_regclass('public.demo_clock') is not null as ok`)
   if (!exists.rows[0].ok) await seed()
+  await db.exec(m6) // only replaces a function, so demos saved earlier get it too
   const clock = await db.query<{ days: number }>('select days from demo_clock')
   let offset = clock.rows[0].days
   await setClock(offset)
