@@ -36,6 +36,21 @@ describe('push reminders', () => {
     expect(a).toBeTruthy()
   })
 
+  test('no nudge for your own task on the day you add it, because missing it costs nothing', async () => {
+    const { gid, ids: [, b] } = await h.group(['Asha', 'Ben'])
+    await sub(b, 'ben')
+    await h.at('2026-03-03T12:00:00Z')
+    await h.rpc(b, 'open_app')
+    await h.rpc(b, 'create_task', {
+      p_group: gid, p_title: 'Run', p_emoji: '🏃', p_target: 1, p_unit: '', p_weekdays: DAILY, p_proof: false, p_for_group: false,
+    })
+    await h.at('2026-03-03T19:05:00Z')
+    expect(await due()).toEqual([])
+    await h.at('2026-03-04T19:05:00Z')
+    await h.rpc(b, 'open_app')
+    expect((await due()).map((m) => m.body)).toContain('1 task left today.')
+  })
+
   test('friends are told to pick a penalty, but not at night', async () => {
     const { ids: [a, b] } = await h.group(['Asha', 'Ben'])
     await sub(a, 'asha')

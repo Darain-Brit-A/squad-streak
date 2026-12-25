@@ -16,7 +16,7 @@ export interface Api {
   proofUrl(path: string): Promise<string | null>
   /** Removes your own photo if nothing uses it any more; otherwise does nothing. */
   deleteProof(path: string): Promise<void>
-  deleteOldProofs(): Promise<void>
+  deleteOldProofs(groupIds: string[]): Promise<void>
   subscribe(groupId: string, onChange: () => void): () => void
 }
 

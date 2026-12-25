@@ -10,7 +10,7 @@ Until you do this the app runs in **demo mode**: everything stays on one device.
 4. Open **Authentication → Sign In / Providers → Email** and turn **Confirm email** off.
    Supabase's built-in email only reaches your own team, so friends could never confirm.
 
-Already set up before December 23, 2026? Run [`007_second_chances.sql`](../supabase/migrations/007_second_chances.sql) once in the SQL Editor.
+Already set up before December 23, 2026? Run [`007_second_chances.sql`](../supabase/migrations/007_second_chances.sql) once in the SQL Editor. Then run [`008_reminders_free_day.sql`](../supabase/migrations/008_reminders_free_day.sql) too, if you have run the reminders file.
 
 ## 2. Point the app at it
 

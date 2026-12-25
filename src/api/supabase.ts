@@ -59,11 +59,10 @@ export function supabaseApi(url: string, key: string): Api {
     async deleteProof(path) {
       fail((await client.storage.from('proofs').remove([path])).error)
     },
-    async deleteOldProofs() {
+    async deleteOldProofs(groupIds) {
       const me = await uid()
-      const { data: home } = await client.rpc('open_app')
-      for (const group of home?.groups ?? []) {
-        const folder = `${group.id}/${me}`
+      for (const groupId of groupIds) {
+        const folder = `${groupId}/${me}`
         const { data } = await client.storage.from('proofs')
           .list(folder, { limit: 100, sortBy: { column: 'created_at', order: 'asc' } })
         const cutoff = Date.now() - 31 * 86400_000

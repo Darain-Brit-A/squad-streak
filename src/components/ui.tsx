@@ -7,6 +7,8 @@ export interface Ctx {
   api: Api
   groupId: string
   userId: string
+  /** Runs this group. */
+  admin: boolean
   /** Bumps whenever something changed, so screens reload. */
   version: number
   refresh: () => Promise<void>

@@ -38,12 +38,11 @@ export function Penalties() {
 }
 
 function PenaltyCard({ p }: { p: Penalty }) {
-  const { api, groupId, version } = useApp()
+  const { api, groupId, admin } = useApp()
   const { busy, error, run } = useAction()
   const mine = p.proposals.find((q) => q.mine)
   const [text, setText] = useState(mine?.body ?? '')
   const [note, setNote] = useState('')
-  const isAdmin = useLoad<{ role: string }>(() => api.rpc('get_group', { p_group: groupId }), [groupId, version]).data?.role === 'admin'
   const active = ['open', 'assigned', 'submitted'].includes(p.status)
 
   return (
@@ -123,7 +122,7 @@ function PenaltyCard({ p }: { p: Penalty }) {
         </>
       )}
 
-      {active && !p.mine && isAdmin && (
+      {active && !p.mine && admin && (
         <button className="link" disabled={busy} onClick={() => {
           if (confirm(`Cancel ${p.name}'s penalty?`)) run(() => api.rpc('void_penalty', { p_id: p.id }))
         }}>Cancel penalty (admin)</button>

@@ -72,8 +72,9 @@ export function App() {
     setNotice('You were signed out. Sign in to carry on.')
     setUserId(null)
   }), [api])
-  useEffect(() => { if (api && userId) api.deleteOldProofs().catch(() => {}) }, [api, userId])
   const known = !!home?.profile
+  // Once per sign-in, using the groups already loaded.
+  useEffect(() => { if (api && known) api.deleteOldProofs(home.groups.map((g) => g.id)).catch(() => {}) }, [api, userId, known])
   useEffect(() => { if (api && known && !api.demo) resyncPush(api).catch(() => {}) }, [api, userId, known])
   useEffect(() => {
     const on = () => { if (document.visibilityState === 'visible') refresh() }
@@ -137,7 +138,7 @@ export function App() {
 
   const demo = api.demo ? (api as DemoApi) : null
   return (
-    <AppContext.Provider value={{ api, groupId: group.id, userId, version, refresh }}>
+    <AppContext.Provider value={{ api, groupId: group.id, userId, admin: group.role === 'admin', version, refresh }}>
       {demo && (
         <div className="demo" role="region" aria-label="Demo controls">
           <span>Demo</span>

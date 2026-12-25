@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FeedEvent } from '../api/types'
-import { Loading, Photo, useAction, useApp, useLoad } from '../components/ui'
+import { ErrorText, Loading, Photo, useAction, useApp, useLoad } from '../components/ui'
+import { loadFeed } from '../lib/feed'
 import { fmtDay } from '../lib/util'
 
 const EMOJI = ['👏', '🔥', '😂', '💪', '👀']
@@ -31,12 +32,11 @@ function describe(e: FeedEvent) {
 
 export function Feed() {
   const { api, groupId, userId, version } = useApp()
-  const [older, setOlder] = useState<FeedEvent[]>([])
-  const [end, setEnd] = useState(false)
-  const { data, error, retry } = useLoad<FeedEvent[]>(() => api.rpc('get_feed', { p_group: groupId }), [groupId, version], `feed:${groupId}:${userId}`)
+  const [pages, setPages] = useState(1)
+  const { data, error, retry } = useLoad(() => loadFeed(api, groupId, pages), [groupId, version, pages], `feed:${groupId}:${userId}`)
   const { busy, run } = useAction()
   if (!data) return <Loading error={error} retry={retry} />
-  const events = [...data, ...older.filter((o) => o.id < (data.at(-1)?.id ?? 0))]
+  const { events, more } = data
 
   return (
     <>
@@ -63,13 +63,8 @@ export function Feed() {
           </div>
         </div>
       ))}
-      {!end && events.length >= 30 && (
-        <button className="ghost" onClick={async () => {
-          const next = await api.rpc<FeedEvent[]>('get_feed', { p_group: groupId, p_before: events.at(-1)!.id })
-          setOlder([...events.slice(data.length), ...next])
-          if (next.length < 30) setEnd(true)
-        }}>Show older</button>
-      )}
+      <ErrorText>{error}</ErrorText>
+      {more && <button className="ghost" onClick={() => error ? retry() : setPages(pages + 1)}>Show older</button>}
     </>
   )
 }
