@@ -7,6 +7,7 @@ import m3 from '../../supabase/migrations/003_rpc.sql?raw'
 import m4 from '../../supabase/migrations/004_access.sql?raw'
 import m6 from '../../supabase/migrations/006_progress.sql?raw'
 import m7 from '../../supabase/migrations/007_second_chances.sql?raw'
+import m9 from '../../supabase/migrations/009_abuse_limits.sql?raw'
 import { plainError } from '../lib/errors'
 import { FRIENDS } from './friends'
 import type { Api } from './types'
@@ -65,6 +66,7 @@ export async function demoApi() {
   // These only replace functions, so demos saved earlier get them too.
   await db.exec(m6)
   await db.exec(m7)
+  await db.exec(m9)
   const clock = await db.query<{ days: number }>('select days from demo_clock')
   let offset = clock.rows[0].days
   await setClock(offset)

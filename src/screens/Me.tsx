@@ -85,7 +85,7 @@ export function Me({ profile, onSwitch, onSignOut }:
                 {m.role === 'admin' ? 'Remove admin' : 'Make admin'}
               </button>
               <button className="ghost small" onClick={() => {
-                if (confirm(`Remove ${m.name}?`)) rpc('remove_member', { p_group: groupId, p_user: m.user_id })
+                if (confirm(`Remove ${m.name}? The invite code changes, so send friends the new one.`)) rpc('remove_member', { p_group: groupId, p_user: m.user_id })
               }}>Remove</button>
             </>
           ) : (
