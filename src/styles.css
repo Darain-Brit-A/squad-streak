@@ -11,6 +11,7 @@
     --track: #8c3021; --lane-line: #e9d8d0; --infield: #5fce93; --infield-ink: #0e2318; --bad: #ff8a7a; --night: #0e0908; }
 }
 * { box-sizing: border-box; }
+html, body { overflow-x: clip; }
 body { margin: 0; background: var(--chalk); color: var(--ink); font: 500 16px/1.45 Barlow, system-ui, sans-serif; caret-color: var(--track); }
 ::selection { background: var(--bib); color: var(--bib-ink); }
 #root { max-width: 560px; margin: 0 auto; }
@@ -68,8 +69,9 @@ header select, .demo select { width: auto; }
 .card.row { display: flex; }
 
 /* The race */
-.scoreline { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
-.clock { margin: 0 0 12px; text-align: right; color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.scoreline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; column-gap: 12px; }
+.scoreline h1 { flex: 1 1 13rem; }
+.clock { margin: 0 0 12px auto; text-align: right; color: var(--muted); font-size: .8rem; white-space: nowrap; }
 .clock strong { display: block; color: var(--ink); font: 800 1.6rem var(--head); }
 .track { list-style: none; margin: 0 -16px; padding: 0; background: var(--track); border-top: 3px solid var(--lane-line); }
 .lane { position: relative; overflow: hidden; height: 72px; border-bottom: 2px solid var(--lane-line); }
@@ -93,9 +95,22 @@ button.lane-hit:active { transform: none; background: rgb(0 0 0 / .18); }
 .list > .task > * { min-width: 0; }
 .task.done strong { color: var(--infield); }
 .task .proof { max-height: 160px; }
+.meter { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--infield); transform-origin: left; transform: scaleX(var(--p)); transition: transform .3s cubic-bezier(.23, 1, .32, 1); }
+
+/* Lists are ruled like lanes; cards are kept for penalties and forms. */
+.line, .standing, .event { padding: 12px 0; border-bottom: 2px solid var(--line); }
+.standing, .event { display: grid; gap: 10px; }
+.standing > *, .event > * { min-width: 0; }
+.event p { margin: 0; }
+.line { flex-wrap: wrap; }
+.line .grow { flex-basis: 9rem; }
+.line + button { margin-top: 12px; }
 
 /* Penalties */
 .penalty .who { font: 800 1.35rem var(--head); }
+.penalty > .row:first-child { flex-wrap: wrap; }
+.penalty > .row:first-child .grow { flex-basis: 7rem; }
 .badge { font: 800 15px var(--head); border-radius: 30px; padding: 3px 12px; background: var(--line); white-space: nowrap; }
 .penalty.open .badge, .penalty.assigned .badge { background: var(--bib); color: var(--bib-ink); }
 .penalty.submitted .badge { background: var(--ink); color: var(--chalk); }

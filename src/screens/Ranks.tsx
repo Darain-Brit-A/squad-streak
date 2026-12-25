@@ -14,21 +14,28 @@ export function Ranks() {
   return (
     <>
       <h1>{!data[0]?.points ? 'Nobody has scored yet' : data[1]?.points === data[0].points ? "It's neck and neck" : `${data[0].name} is out in front`}</h1>
-      {data.map((s, i) => (
-        <div className={`card ${i === 0 && s.points > 0 ? 'first' : ''}`} key={s.user_id}>
+      {data.map((s) => {
+        const rank = data.findIndex((x) => x.points === s.points) + 1 // ties share a place
+        return (
+        <div className={`standing ${rank === 1 && s.points > 0 ? 'first' : ''}`} key={s.user_id}>
           <button className="bare row" aria-expanded={open === s.user_id}
             onClick={() => setOpen(open === s.user_id ? undefined : s.user_id)}>
-            <strong className="rank">{i + 1}</strong>
+            <strong className="rank">{rank}</strong>
             <span className="avatar">{s.emoji}</span>
             <span className="grow">
               <strong>{s.name}</strong>
-              <span className="muted block">{s.streak} day streak · {s.misses} misses · {s.completed} penalties done</span>
+              <span className="muted block">{[
+                s.streak ? `${s.streak} day streak` : 'No streak',
+                `${s.misses} ${s.misses === 1 ? 'miss' : 'misses'}`,
+                s.completed ? `${s.completed} ${s.completed === 1 ? 'penalty' : 'penalties'} done` : '',
+              ].filter(Boolean).join(', ')}</span>
             </span>
             <strong className="points">{s.points}</strong>
           </button>
           {open === s.user_id && <Member userId={s.user_id} />}
         </div>
-      ))}
+        )
+      })}
       <p className="muted">Points: perfect day +10, partial up to +8, rest day +1, penalty done +5, penalty failed −15.</p>
       {shame.length > 0 && (
         <>
@@ -59,8 +66,8 @@ function Member({ userId }: { userId: string }) {
           return <span key={day} className={s} title={`${day} ${s}`}>{MARK[s]}</span>
         })}
       </div>
-      <p className="muted">✓ perfect · ~ partial · ✗ missed · A away</p>
-      <p>{data.tasks.map((t) => `${t.emoji} ${t.title}`).join(' · ') || 'No tasks yet'}</p>
+      <p className="muted">✓ perfect, ~ partial, ✗ missed, A away</p>
+      <p>{data.tasks.map((t) => `${t.emoji} ${t.title}`).join(', ') || 'No tasks yet'}</p>
       {data.misses.slice(0, 5).map((m) => <div className="muted" key={m.day + m.label}>{fmtDay(m.day)}: {m.label}</div>)}
     </>
   )

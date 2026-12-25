@@ -13,6 +13,8 @@ Tokens live in `src/styles.css`, with light and dark values.
 Barlow Condensed for headlines, numbers, buttons and tabs. Barlow for everything else. Both are bundled, nothing loads from a font service.
 
 ## Rules
+- Lists (tasks, feed, standings, members) are ruled rows like lanes. Boxes are for penalties and forms.
+- The feed is grouped by day. It shows only reactions someone used; "React" opens the rest.
 - Each screen opens with one headline that says who or what needs attention.
 - A runner's position is their progress across due tasks, part-done ones included. Not checked in is the start line.
 - Dashed trail means still running, solid means finished. The count is always written too.

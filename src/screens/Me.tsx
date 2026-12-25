@@ -27,6 +27,22 @@ export function Me({ profile, onSwitch, onSignOut }:
     <>
       <h1>Your corner</h1>
       <ErrorText>{action.error}</ErrorText>
+      <h2>Tasks</h2>
+      {data.tasks.map((t) => (
+        <div className="line row" key={t.id}>
+          <span className="avatar">{t.emoji}</span>
+          <div className="grow">
+            <strong>{t.title}</strong>
+            <div className="muted">{t.group ? 'Everyone, ' : ''}{t.target} {t.unit}, {t.weekdays.length === 7 ? 'daily' : `${t.weekdays.length} days a week`}</div>
+          </div>
+          {(!t.group || admin) && <button className="ghost small" onClick={() => {
+            if (confirm(`Stop "${t.title}" after today?`)) rpc('archive_task', { p_task: t.id })
+          }}>Stop</button>}
+        </div>
+      ))}
+      {adding ? <TaskForm isAdmin={admin} onClose={() => setAdding(false)} />
+        : <button className="ghost" onClick={() => setAdding(true)}>Add a task</button>}
+
       <h2>Invite friends</h2>
       <div className="card">
         <p className="code">{data.code}</p>
@@ -40,22 +56,6 @@ export function Me({ profile, onSwitch, onSignOut }:
       </div>
 
       <Reminders />
-
-      <h2>Tasks</h2>
-      {data.tasks.map((t) => (
-        <div className="card row" key={t.id}>
-          <span className="avatar">{t.emoji}</span>
-          <div className="grow">
-            <strong>{t.title}</strong>
-            <div className="muted">{t.group ? 'Everyone · ' : ''}{t.target} {t.unit} · {t.weekdays.length === 7 ? 'daily' : `${t.weekdays.length} days a week`}</div>
-          </div>
-          {(!t.group || admin) && <button className="ghost small" onClick={() => {
-            if (confirm(`Stop "${t.title}" after today?`)) rpc('archive_task', { p_task: t.id })
-          }}>Stop</button>}
-        </div>
-      ))}
-      {adding ? <TaskForm isAdmin={admin} onClose={() => setAdding(false)} />
-        : <button className="ghost" onClick={() => setAdding(true)}>Add a task</button>}
 
       <h2>Away</h2>
       <form className="card" onSubmit={form((f) => rpc('set_away', { p_group: groupId, p_from: f.get('from'), p_to: f.get('to') }))}>
@@ -75,7 +75,7 @@ export function Me({ profile, onSwitch, onSignOut }:
 
       <h2>Members</h2>
       {data.members.map((m) => (
-        <div className="card row" key={m.user_id}>
+        <div className="line row" key={m.user_id}>
           <span className="avatar">{m.emoji}</span>
           <div className="grow"><strong>{m.name}</strong><div className="muted">{m.status === 'active' ? m.role : m.status}</div></div>
           {admin && m.user_id !== userId && (m.status === 'active' ? (

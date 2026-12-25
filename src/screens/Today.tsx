@@ -153,7 +153,7 @@ function TaskRow({ task }: { task: TodayTask }) {
           <strong>{task.title}</strong>
           <div className="muted">
             {numeric ? `${shown} of ${task.target} ${task.unit}` : done ? 'Done' : 'Not done'}
-            {task.group ? ' · everyone' : ''}{task.proof_required ? ' · photo needed' : ''}{task.free && !done ? ' · free today, counts from tomorrow' : ''}
+            {task.group ? ', everyone' : ''}{task.proof_required ? ', photo needed' : ''}{task.free && !done ? '. Free today, counts from tomorrow' : ''}
           </div>
         </div>
         {done
@@ -162,6 +162,9 @@ function TaskRow({ task }: { task: TodayTask }) {
             ? <button className="go" disabled={busy} aria-label={`+1 ${task.title}`} onClick={bump}>+1</button>
             : !numeric && !needsPhoto && <button className="go" disabled={busy} onClick={() => log(1)}>Done</button>}
       </div>
+      {numeric && (
+        <div className="meter" aria-hidden><i style={{ '--p': done ? 1 : Math.min(shown / task.target, 1) } as React.CSSProperties} /></div>
+      )}
       {task.proof_path && <Photo path={task.proof_path} />}
       {!done && (
         <>
@@ -181,7 +184,7 @@ function TaskRow({ task }: { task: TodayTask }) {
                 onPhoto={(photo) => log(photoAmount, photo)} />
             </div>
           ) : (
-            <button className="link" onClick={() => setMore(true)}>{countable ? 'Type an amount, add a note or photo' : 'Add a note or photo'}</button>
+            <button className="link" onClick={() => setMore(true)}>{countable ? 'Amount, note or photo' : 'Add a note or photo'}</button>
           )}
         </>
       )}
